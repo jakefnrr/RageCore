@@ -5,6 +5,8 @@ extends Control
 @onready var ending_title: Label = $EndingTitle
 @onready var play_again_button: Button = $PlayAgainButton
 
+var menu_button: Button
+
 const TOTAL_LEVELS := 8
 const MAIN_MENU_PATH := "res://scenes/main_menu.tscn"
 
@@ -39,6 +41,16 @@ func _ready() -> void:
 	play_again_button.anchor_bottom = 0.82
 	play_again_button.pressed.connect(_on_play_again_pressed)
 
+	menu_button = Button.new()
+	menu_button.text = "BACK TO MENU"
+	menu_button.add_theme_font_size_override("font_size", 32)
+	menu_button.anchor_left = 0.30
+	menu_button.anchor_right = 0.70
+	menu_button.anchor_top = 0.84
+	menu_button.anchor_bottom = 0.96
+	menu_button.pressed.connect(_on_back_to_menu_pressed)
+	add_child(menu_button)
+
 	# Check every regular apple from levels 1 to 8
 	var all_apples_collected := true
 
@@ -54,20 +66,17 @@ func _ready() -> void:
 
 
 func show_win_screen() -> void:
-	ending_title.text = "YOU WIN!!!"
+	ending_title.text = "YOU WIN!!!!"
 	play_again_button.visible = false
+	menu_button.visible = true
 
 	create_confetti()
-
-	# Return to menu after 2 seconds
-	await get_tree().create_timer(2.0).timeout
-
-	get_tree().change_scene_to_file(MAIN_MENU_PATH)
 
 
 func show_lose_screen() -> void:
 	ending_title.text = "YOU LOSE!"
 	play_again_button.visible = true
+	menu_button.visible = true
 
 
 func create_confetti() -> void:
@@ -120,3 +129,8 @@ func _process(delta: float) -> void:
 func _on_play_again_pressed() -> void:
 	ProgressManager.reset_progress()
 	get_tree().change_scene_to_file("res://scenes/level1.tscn")
+
+
+func _on_back_to_menu_pressed() -> void:
+	ProgressManager.reset_progress()
+	get_tree().change_scene_to_file(MAIN_MENU_PATH)

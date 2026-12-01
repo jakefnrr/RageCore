@@ -22,6 +22,7 @@ const LEVEL_PATHS = [
 
 var grid: GridContainer
 var back_button: Button
+var exit_button: Button
 var reset_confirmation: ConfirmationDialog
 
 
@@ -87,6 +88,12 @@ func setup_ui() -> void:
 	back_button.position = Vector2(30, 30)
 	back_button.hide()
 	back_button.pressed.connect(show_main_menu)
+
+	exit_button = Button.new()
+	exit_button.text = "BACK"
+	style_button(exit_button, "#343A40")
+	buttons.add_child(exit_button)
+	exit_button.pressed.connect(_on_exit_pressed)
 
 	reset_confirmation = ConfirmationDialog.new()
 	reset_confirmation.title = "Reset All Stats?"
@@ -202,6 +209,13 @@ func load_level(level_number: int) -> void:
 		get_tree().change_scene_to_file(path)
 	else:
 		push_warning("Level scene not found: " + path)
+
+
+func _on_exit_pressed() -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.location.href='../index.html';")
+	else:
+		get_tree().quit()
 
 
 func _on_reset_pressed() -> void:

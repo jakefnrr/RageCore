@@ -9,6 +9,8 @@ extends CharacterBody2D
 const SPEED = 300.0
 const JUMP_VELOCITY = -750.0
 const LEVEL_1_PATH = "res://scenes/level1.tscn"
+const MAIN_MENU_PATH = "res://scenes/main_menu.tscn"
+
 const MOBILE_VIEW_SCALE := 0.56
 const MOBILE_TOP_MARGIN := 140.0
 const MOBILE_UI_TOP := 0.76
@@ -20,10 +22,31 @@ var flashing = false
 var mobile_controls_created := false
 var mobile_buttons: Dictionary = {}
 var held_touch_actions: Dictionary = {}
+var back_button: Button
 
 
 func _ready() -> void:
 	death_text.hide()
+
+	back_button = Button.new()
+	back_button.text = "BACK"
+	back_button.focus_mode = Control.FOCUS_NONE
+	back_button.add_theme_font_size_override("font_size", 28)
+	back_button.add_theme_color_override("font_color", Color.WHITE)
+
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.08, 0.12, 0.08, 0.85)
+	normal.set_border_width_all(3)
+	normal.border_color = Color(0.2, 1.0, 0.3)
+	normal.set_corner_radius_all(18)
+	back_button.add_theme_stylebox_override("normal", normal)
+
+	back_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	back_button.pressed.connect(_on_back_pressed)
+	back_button.hide()
+	$CanvasLayer.add_child(back_button)
+
+	show_back_button(true)
 	death_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	death_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	death_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -203,6 +226,35 @@ func create_button(
 	return button
 
 
+func _process(_delta: float) -> void:
+	if back_button.visible and (
+		Input.is_action_just_pressed("left") or
+		Input.is_action_just_pressed("right") or
+		Input.is_action_just_pressed("jump")
+	):
+		back_button.hide()
+
+
+func show_back_button(massive: bool) -> void:
+	if massive:
+		back_button.add_theme_font_size_override("font_size", 72)
+		back_button.offset_left = -300
+		back_button.offset_right = 300
+		back_button.offset_top = 10
+		back_button.offset_bottom = 190
+	else:
+		back_button.add_theme_font_size_override("font_size", 28)
+		back_button.offset_left = -100
+		back_button.offset_right = 100
+		back_button.offset_top = 20
+		back_button.offset_bottom = 90
+	back_button.show()
+
+
+func _on_back_pressed() -> void:
+	get_tree().change_scene_to_file(MAIN_MENU_PATH)
+
+
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
@@ -258,6 +310,7 @@ func die() -> void:
 
 	death_text.text = "GG NOOB"
 	death_text.show()
+	show_back_button(false)
 
 	animated_sprite_2d.play("dying")
 	death_sound.play()
